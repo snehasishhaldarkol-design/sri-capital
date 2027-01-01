@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRI CAPITAL (শ্রী ক্যাপিটাল) — Financial Services &amp; Education</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(234, 88, 12, 0); transform: scale(1.02); }
+    }
+    @keyframes blinkSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    @keyframes drawLine {
+      from { stroke-dashoffset: 600; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes bounceArrow {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-6px); }
+    }
+    .cta-blink { animation: pulseGlow 1.9s ease-in-out infinite; }
+    .badge-blink { animation: pulseGlow 1.6s ease-in-out infinite, blinkSoft 1.6s ease-in-out infinite; }
+    .wa-blink { animation: pulseGlow 2.1s ease-in-out infinite; }
+    .hero-line { stroke-dasharray: 600; animation: drawLine 2.4s ease-out forwards; }
+    .arrow-bounce { animation: bounceArrow 1.1s ease-in-out infinite; }
+    .cream-bg { background: linear-gradient(180deg, #ffffff 0%, #fffdf2 45%, #fefce8 100%); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .cta-blink, .badge-blink, .wa-blink, .hero-line, .arrow-bounce { animation: none; stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body class="cream-bg text-slate-800 antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const DRA_URL = "https://alphaekyc.adityabirlamoney.com/?utm_source=BRANCHM85&dracode=DRA199";
+    const WA_URL = (msg) => `https://wa.me/918653777955?text=${encodeURIComponent(msg)}`;
+    const TEL_URL = "tel:+918653777955";
+
+    const PRODUCTS = [
+      {
+        id: "equity",
+        icon: "📈",
+        en: "Equity & Stocks",
+        bn: "ইক্যুইটি ও শেয়ার বাজার",
+        shortEn: "Direct investing in Indian listed companies on NSE & BSE for long-term wealth creation.",
+        shortBn: "NSE ও BSE তালিকাভুক্ত কোম্পানির শেয়ারে দীর্ঘমেয়াদি বিনিয়োগ ও ওয়েলথ ক্রিয়েশন।",
+        detailEn: "Learn blue-chip selection, portfolio diversification, dividend yield, and disciplined entry/exit rules."
+      },
+      {
+        id: "mf",
+        icon: "💰",
+        en: "Mutual Funds & SIP",
+        bn: "মিউচুয়াল ফান্ড ও SIP",
+        shortEn: "Goal-based monthly SIP investing across Large Cap, Flexi Cap, Index & Hybrid funds.",
+        shortBn: "লার্জ ক্যাপ, ফ্লেক্সি ক্যাপ, ইনডেক্স ও হাইব্রিড ফান্ডে লক্ষ্যভিত্তিক মাসিক SIP।",
+        detailEn: "Compounding power with rupee-cost averaging, expense ratio checks, and risk-profile matching."
+      },
+      {
+        id: "commodity",
+        icon: "🪙",
+        en: "MCX Commodities",
+        bn: "MCX কমোডিটি মার্কেট",
+        shortEn: "Non-agricultural commodity education: Gold, Silver, Crude Oil, Natural Gas, Zinc & Aluminium.",
+        shortBn: "সোনা, রূপা, ক্রুড অয়েল, ন্যাচারাল গ্যাস, জিঙ্ক ও অ্যালুমিনিয়াম মার্কেট শিক্ষা।",
+        detailEn: "Contract sizing, margin discipline, intraday/positional volatility awareness & risk management."
+      },
+      {
+        id: "derivatives",
+        icon: "⚖️",
+        en: "Futures & Options (F&O)",
+        bn: "ফিউচার্স ও অপশনস (F&O)",
+        shortEn: "Hedging basics, option chain context, leverage risk & strict drawdown control.",
+        shortBn: "হেজিং বেসিক, অপশন চেইন, লিভারেজ রিস্ক ও কঠোর ড্রডাউন কন্ট্রোল।",
+        detailEn: "Focuses on capital protection, position sizing, and avoiding common retail trading traps."
+      },
+      {
+        id: "insurance",
+        icon: "🛡️",
+        en: "Insurance & Protection",
+        bn: "ইন্স্যুরেন্স ও সুরক্ষা",
+        shortEn: "Term life insurance and health cover planning before aggressive investing.",
+        shortBn: "বিনিয়োগের আগে টার্ম লাইফ ও হেলথ ইন্স্যুরেন্সের সঠিক পরিকল্পনা।",
+        detailEn: "Protecting family financial stability and emergency corpus against unforeseen risks."
+      },
+      {
+        id: "msme",
+        icon: "🏢",
+        en: "MSME / SME Modeling & Loans",
+        bn: "MSME ফাইন্যান্সিয়াল মডেলিং ও লোন",
+        shortEn: "Bankable DPR, CMA data, Financial Modeling, GSTIN, Trademark & Business Loan support.",
+        shortBn: "DPR, CMA ডেটা, ফাইন্যান্সিয়াল মডেলিং, GSTIN, ট্রেডমার্ক ও বিজনেস লোন সহায়তা।",
+        detailEn: "Dedicated advisory for small & medium enterprises seeking structured finance and compliance."
+      }
+    ];
+
+    const SYLLABUS = [
+      {
+        tier: "Basic Foundation",
+        bnTier: "বেসিক ফাউন্ডেশন",
+        mrp: 999,
+        offer: 599,
+        batch: "Jan & July Batch",
+        topics: [
+          "Personal budgeting & 50/30/20 cash-flow rules",
+          "Emergency fund sizing & savings instruments",
+          "SIP & Mutual Fund fundamentals (NAV, expense ratio)",
+          "Demat, Trading & CDSL/NSDL depository basics",
+          "UPI/digital fraud awareness & insurance basics"
+        ]
+      },
+      {
+        tier: "Intermediate (Indian Market)",
+        bnTier: "ইন্টারমিডিয়েট (ইন্ডিয়ান মার্কেট)",
+        mrp: 1999,
+        offer: 1199,
+        batch: "Jan & July Batch",
+        topics: [
+          "Goal-based SIP planning & asset allocation",
+          "Market microstructure, indices, liquidity & volatility",
+          "Price action, support/resistance, candlesticks & volume",
+          "RSI, Moving Averages & multi-timeframe analysis",
+          "Position sizing, stop-loss & MCX commodity basics"
+        ]
+      },
+      {
+        tier: "Advanced (Tech + Fundamental + Risk)",
+        bnTier: "অ্যাডভান্স (টেকনিক্যাল, ফান্ডামেন্টাল ও রিস্ক)",
+        mrp: 3999,
+        offer: 2399,
+        batch: "Jan & July Batch",
+        topics: [
+          "Fundamental analysis: P&L, Balance Sheet, Cash Flow, ROE, ROCE & debt checks",
+          "Valuation context: P/E, P/B, PEG & margin-of-safety discipline",
+          "Futures & Options risk, leverage decay & max drawdown control",
+          "Trading journal metrics, expectancy & behavioural bias removal",
+          "Spreadsheet models for SIP, goal & risk-reward tracking"
+        ]
+      }
+    ];
+
+    const CAMPAIGNS = [
+      {
+        titleEn: "For Businessmen & MSME Owners",
+        titleBn: "ব্যবসায়ী ও MSME উদ্যোক্তাদের জন্য",
+        icon: "🏭",
+        points: [
+          "Working capital planning & cash-flow separation",
+          "Bankable DPR, CMA data & Business Loan readiness",
+          "GSTIN, Trademark & basic compliance awareness"
+        ]
+      },
+      {
+        titleEn: "For School & College Education",
+        titleBn: "স্কুল ও কলেজ শিক্ষার্থীদের জন্য",
+        icon: "🎓",
+        points: [
+          "Power of compounding & early saving habits",
+          "Needs vs wants, budgeting & pocket-money discipline",
+          "Online scam & cyber-financial safety awareness"
+        ]
+      },
+      {
+        titleEn: "For Corporate Teams",
+        titleBn: "কর্পোরেট টিমের জন্য",
+        icon: "💼",
+        points: [
+          "Salary structuring, tax-saving awareness & SIPs",
+          "Goal-based retirement & child education planning",
+          "Stress-free personal finance & debt management"
+        ]
+      },
+      {
+        titleEn: "For Salaried Employees",
+        titleBn: "চাকুরিজীবী ও কর্মচারীদের জন্য",
+        icon: "👨‍💻",
+        points: [
+          "Emergency fund creation & insurance adequacy",
+          "Balanced asset allocation across equity, debt & gold",
+          "Avoiding impulsive loans & high-interest credit traps"
+        ]
+      },
+      {
+        titleEn: "For Families & Senior Citizens",
+        titleBn: "পরিবার ও প্রবীণ নাগরিকদের জন্য",
+        icon: "👨‍👩‍👧‍👦",
+        points: [
+          "Capital protection & inflation-beating income basics",
+          "Nomination hygiene across bank, demat & insurance",
+          "Identifying Ponzi schemes & unauthorized tips"
+        ]
+      }
+    ];
+
+    function SriCapitalLogo() {
+      return (
+        <div className="flex items-center gap-2.5 shrink-0">
+          <svg width="48" height="48" viewBox="0 0 64 64" className="shrink-0" aria-label="SRI CAPITAL Logo">
+            <defs>
+              <linearGradient id="sGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#f59e0b" />
+                <stop offset="50%" stopColor="#ea580c" />
+                <stop offset="100%" stopColor="#c2410c" />
+              </linearGradient>
+              <linearGradient id="barGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stopColor="#1d4ed8" />
+                <stop offset="100%" stopColor="#3b82f6" />
+              </linearGradient>
+            </defs>
+            {/* Soft blue protective arc */}
+            <path d="M12 46 A24 24 0 0 0 52 44" fill="none" stroke="#1d4ed8" strokeWidth="3.2" strokeLinecap="round" />
+            {/* Bluish-teal leaf accent on right */}
+            <path d="M47 29 C53 24, 56 30, 50 38 C46 35, 45 32, 47 29 Z" fill="#0d9488" />
+            {/* Clean unbroken orange-gold S */}
+            <path d="M42 18 C36 10, 20 11, 20 22 C20 31, 42 30, 42 42 C42 52, 24 54, 16 46"
+                  fill="none" stroke="url(#sGrad)" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round" />
+            {/* 4-bar rising column graph inside lower curve */}
+            <rect x="20" y="39" width="3.5" height="6" rx="1" fill="#f59e0b" />
+            <rect x="25" y="36" width="3.5" height="9" rx="1" fill="#ea580c" />
+            <rect x="30" y="32" width="3.5" height="13" rx="1" fill="#0d9488" />
+            <rect x="35" y="28" width="3.5" height="17" rx="1" fill="url(#barGrad)" />
+          </svg>
+          <div className="leading-tight">
+            <div className="font-extrabold tracking-wide text-base sm:text-lg flex items-center gap-1.5">
+              <span className="text-blue-700">SRI</span>
+              <span className="text-orange-600">CAPITAL</span>
+              <span className="text-slate-400 font-normal hidden sm:inline">|</span>
+              <span className="text-orange-700 font-bold text-sm sm:text-base">শ্রী ক্যাপিটাল</span>
+            </div>
+            <div className="text-[10px] sm:text-[11px] font-bold tracking-wider text-teal-700 uppercase">
+              Financial Services &amp; Education
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [lang, setLang] = useState("bn");
+      const [tab, setTab] = useState("home");
+      const [customQ, setCustomQ] = useState("");
+      const [copied, setCopied] = useState(false);
+      const [activeProd, setActiveProd] = useState(null);
+
+      const copyDra = () => {
+        navigator.clipboard?.writeText("DRA199");
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      };
+
+      const navTabs = [
+        ["home", lang === "bn" ? "হোম" : "Home"],
+        ["products", lang === "bn" ? "প্রোডাক্ট ও MSME সার্ভিস" : "Products & MSME"],
+        ["courses", lang === "bn" ? "কোর্স সিলেবাস" : "Course Syllabus"],
+        ["campaigns", lang === "bn" ? "লিটারেসি ক্যাম্পেইন" : "Literacy Campaigns"],
+        ["about", lang === "bn" ? "আমাদের সম্পর্কে ও QR" : "About & Free QR"]
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Light Theme Header */}
+          <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-amber-200 shadow-sm">
+            <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+              <button onClick={() => setTab("home")} className="text-left">
+                <SriCapitalLogo />
+              </button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-lg bg-amber-50 border border-amber-200 p-0.5 text-xs">
+                  <button onClick={() => setLang("bn")} className={`px-2.5 py-1 rounded-md font-bold ${lang === "bn" ? "bg-orange-600 text-white" : "text-slate-700"}`}>বাংলা</button>
+                  <button onClick={() => setLang("en")} className={`px-2.5 py-1 rounded-md font-bold ${lang === "en" ? "bg-orange-600 text-white" : "text-slate-700"}`}>EN</button>
+                </div>
+
+                <a href={WA_URL("Hello SRI CAPITAL (শ্রী ক্যাপিটাল), I need financial guidance.")}
+                   target="_blank" rel="noopener noreferrer"
+                   className="wa-blink px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1">
+                  <span>📞</span>
+                  <span>{lang === "bn" ? "কল ও WhatsApp" : "Call & WhatsApp"}</span>
+                </a>
+
+                <a href={DRA_URL} target="_blank" rel="noopener noreferrer"
+                   className="cta-blink px-3.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold">
+                  {lang === "bn" ? "ফ্রি ডিম্যাট অ্যাকাউন্ট খুলুন ↗" : "Open Free Demat Account ↗"}
+                </a>
+
+                {/* Blinking Lifetime Support DRA199 Referral Badge */}
+                <button onClick={copyDra}
+                   title="Click to copy DRA199"
+                   className="badge-blink px-3 py-1.5 rounded-lg bg-amber-100 border-2 border-orange-500 text-orange-900 text-[11px] font-extrabold text-left leading-tight">
+                  {copied
+                    ? (lang === "bn" ? "✓ কপি হয়েছে: DRA199" : "✓ Copied: DRA199")
+                    : (lang === "bn"
+                        ? "শ্রী ক্যাপিটালের সাথে লাইফটাইম সাপোর্ট পেতে রেফারেল কোড DRA199 ব্যবহার করুন"
+                        : "To attach & get lifetime support with SRI CAPITAL, use Referral Code DRA199")}
+                </button>
+              </div>
+            </div>
+
+            {/* Single-Row Compact Tabs */}
+            <nav className="bg-amber-50/70 border-t border-amber-200/80">
+              <div className="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs sm:text-sm">
+                {navTabs.map(([id, label]) => (
+                  <button key={id} onClick={() => setTab(id)}
+                    className={`shrink-0 px-3.5 py-1.5 rounded-lg font-bold transition ${tab === id ? "bg-blue-700 text-white shadow-sm" : "bg-white text-slate-700 border border-amber-200 hover:bg-amber-100"}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </nav>
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1">
+            {tab === "home" && (
+              <section className="max-w-7xl mx-auto px-4 py-8 lg:py-12 grid lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-7 space-y-5">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 border border-orange-300 text-orange-800 text-xs font-bold">
+                    <span>✦</span>
+                    <span>{lang === "bn" ? "ইনভেস্টমেন্ট · ফিনান্সিয়াল লিটারেসি · স্টক মার্কেট জার্নি" : "Investment · Financial Literacy · Stock Market Journey"}</span>
+                  </div>
+                  <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
+                    {lang === "bn"
+                      ? "আপনার মতো করেই শুরু হোক আপনার আর্থিক ও স্টক মার্কেট যাত্রা।"
+                      : "Start Your Investment & Stock Market Journey — Your Way."}
+                  </h1>
+                  <p className="text-slate-600 text-sm sm:text-lg max-w-2xl">
+                    {lang === "bn"
+                      ? "ফিনান্সিয়াল প্রোডাক্ট সম্পর্কে জানুন, বেসিক থেকে অ্যাডভান্স কোর্সের সিলেবাস দেখুন, আর যেকোনো প্রশ্ন থাকলে সরাসরি আমাকে জিজ্ঞেস করুন।"
+                      : "Explore financial products, review transparent Basic-to-Advanced curricula, and ask directly: what can I do for you today?"}
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <button onClick={() => setTab("products")} className="px-5 py-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-sm shadow">
+                      {lang === "bn" ? "প্রোডাক্ট দেখুন →" : "Explore Products →"}
+                    </button>
+                    <button onClick={() => setTab("courses")} className="px-5 py-3 rounded-xl bg-white hover:bg-amber-50 border border-amber-300 text-slate-800 font-bold text-sm">
+                      {lang === "bn" ? "কোর্স সিলেবাস" : "Course Syllabus"}
+                    </button>
+                  </div>
+
+                  {/* Clean Animated SVG Chart */}
+                  <div className="bg-white border border-amber-200 rounded-2xl p-4 max-w-xl shadow-sm">
+                    <div className="flex items-center justify-between text-[11px] font-bold mb-2">
+                      <span className="text-teal-700">COMPOUNDING · RISK DISCIPLINE · CLARITY</span>
+                      <span className="text-emerald-600">● Educational View</span>
+                    </div>
+                    <svg viewBox="0 0 460 100" className="w-full h-auto">
+                      <defs>
+                        <linearGradient id="gSoft" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#f97316" stopOpacity="0.25" />
+                          <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M10 86 L75 70 L140 76 L210 50 L280 56 L355 28 L445 14 L445 96 L10 96 Z" fill="url(#gSoft)" />
+                      <path d="M10 86 L75 70 L140 76 L210 50 L280 56 L355 28 L445 14" fill="none" stroke="#ea580c" strokeWidth="3.2" strokeLinecap="round" className="hero-line" />
+                      <circle cx="445" cy="14" r="5" fill="#1d4ed8" />
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Right: What Can I Do For You? Hub */}
+                <div className="lg:col-span-5 bg-white border-2 border-amber-200 rounded-3xl p-6 space-y-4 shadow-md">
+                  <div>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-orange-600">Interactive Guide</div>
+                    <h2 className="text-2xl font-extrabold text-slate-900 mt-0.5">
+                      {lang === "bn" ? "আমি আপনার জন্য কী করতে পারি?" : "What Can I Do For You?"}
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {[
+                      [lang === "bn" ? "শূন্য থেকে শেখা" : "Learn from zero", () => setTab("courses")],
+                      [lang === "bn" ? "MSME মডেলিং ও লোন" : "MSME & Loans", () => setTab("products")],
+                      [lang === "bn" ? "ক্যাম্পেইন বুকিং" : "Literacy Campaign", () => setTab("campaigns")],
+                      [lang === "bn" ? "ফ্রি রিসার্চ QR" : "Free Research QR", () => setTab("about")]
+                    ].map(([label, fn]) => (
+                      <button key={label} onClick={fn}
+                        className="p-3 rounded-xl bg-amber-50 hover:bg-orange-100 border border-amber-200 text-xs font-bold text-slate-800 text-left transition">
+                        {label} →
+                      </button>
+                    ))}
+                  </div>
+                  <div className="pt-2 border-t border-amber-100 space-y-2">
+                    <textarea rows="2" value={customQ} onChange={(e) => setCustomQ(e.target.value)}
+                      placeholder={lang === "bn" ? "সরাসরি আপনার প্রশ্ন লিখুন..." : "Type your question directly..."}
+                      className="w-full rounded-xl bg-amber-50/50 border border-amber-300 focus:border-orange-500 outline-none p-2.5 text-xs" />
+                    <a href={WA_URL(customQ.trim() || "Hello SRI CAPITAL (শ্রী ক্যাপিটাল), I need guidance.")}
+                       target="_blank" rel="noopener noreferrer"
+                       className="wa-blink block w-full text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold">
+                      {lang === "bn" ? "WhatsApp-এ সরাসরি জিজ্ঞেস করুন (8653777955)" : "Ask Directly on WhatsApp (8653777955)"}
+                    </a>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {tab === "products" && (
+              <section className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+                <div>
+                  <h2 className="text-2xl font-extrabold text-slate-900">{lang === "bn" ? "ফিনান্সিয়াল প্রোডাক্ট ও MSME সার্ভিসসমূহ" : "Financial Products & MSME Services"}</h2>
+                  <p className="text-xs sm:text-sm text-slate-600">{lang === "bn" ? "যেকোনো কার্ডে ট্যাপ করুন বিস্তারিত জানতে।" : "Tap any card for details and direct WhatsApp enquiry."}</p>
+                </div>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {PRODUCTS.map((p) => {
+                    const isOpen = activeProd === p.id;
+                    return (
+                      <div key={p.id} onClick={() => setActiveProd(isOpen ? null : p.id)}
+                        className="cursor-pointer bg-white border border-amber-200 hover:border-orange-400 rounded-2xl p-5 shadow-sm transition space-y-2">
+                        <div className="text-2xl">{p.icon}</div>
+                        <h3 className="text-lg font-extrabold text-slate-900">{lang === "bn" ? p.bn : p.en}</h3>
+                        <p className="text-xs sm:text-sm text-slate-600">{lang === "bn" ? p.shortBn : p.shortEn}</p>
+                        {isOpen && (
+                          <div className="pt-2 mt-2 border-t border-amber-100 text-xs text-slate-700 space-y-2">
+                            <p>{p.detailEn}</p>
+                            <a href={WA_URL(`Please share more details about: ${p.en}`)} target="_blank" rel="noopener noreferrer"
+                               onClick={(e) => e.stopPropagation()}
+                               className="inline-block px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">
+                              Ask on WhatsApp ↗
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {tab === "courses" && (
+              <section className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+                <div>
+                  <h2 className="text-2xl font-extrabold text-slate-900">{lang === "bn" ? "স্ট্যান্ডার্ড কোর্স সিলেবাস" : "Standard Course Syllabus"}</h2>
+                  <p className="text-xs sm:text-sm text-slate-600">January &amp; July Batches · 40% post-account-opening reference (subject to eligibility).</p>
+                </div>
+                <div className="grid lg:grid-cols-3 gap-5">
+                  {SYLLABUS.map((c) => (
+                    <article key={c.tier} className="bg-white border border-amber-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                      <div>
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-800">{lang === "bn" ? c.bnTier : c.tier}</span>
+                        <h3 className="mt-3 text-lg font-extrabold text-slate-900">{c.tier}</h3>
+                        <div className="mt-2 flex items-baseline gap-2">
+                          <span className="text-2xl font-extrabold text-orange-600">₹{c.mrp}</span>
+                          <span className="text-xs text-slate-500">· 40% ref: ₹{c.offer}</span>
+                        </div>
+                        <ul className="mt-4 space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc ml-4">
+                          {c.topics.map((tp) => <li key={tp}>{tp}</li>)}
+                        </ul>
+                      </div>
+                      <div className="mt-5 flex gap-2">
+                        <a href={WA_URL(`Course Enquiry: ${c.tier} (₹${c.mrp})`)} target="_blank" rel="noopener noreferrer"
+                           className="flex-1 text-center py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">WhatsApp</a>
+                        <a href={DRA_URL} target="_blank" rel="noopener noreferrer"
+                           className="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold">DRA199 ↗</a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {tab === "campaigns" && (
+              <section className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+                <div>
+                  <h2 className="text-2xl font-extrabold text-slate-900">{lang === "bn" ? "ফিনান্সিয়াল লিটারেসি ক্যাম্পেইন" : "Financial Literacy Campaigns"}</h2>
+                  <p className="text-xs sm:text-sm text-slate-600">{lang === "bn" ? "বিভিন্ন শ্রেণির জন্য আলাদা আলাদা অনলাইন ও অফলাইন সেশন।" : "Dedicated online & offline workshops tailored for each audience."}</p>
+                </div>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {CAMPAIGNS.map((cp) => (
+                    <div key={cp.titleEn} className="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm space-y-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xl">{cp.icon}</span>
+                        <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">{lang === "bn" ? cp.titleBn : cp.titleEn}</h3>
+                      </div>
+                      <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc ml-4">
+                        {cp.points.map((pt) => <li key={pt}>{pt}</li>)}
+                      </ul>
+                      <a href={WA_URL(`Literacy Campaign Enquiry: ${cp.titleEn}`)} target="_blank" rel="noopener noreferrer"
+                         className="inline-block px-3.5 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-bold">
+                        {lang === "bn" ? "সেশন বুক করুন" : "Book Session"}
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {tab === "about" && (
+              <section className="max-w-6xl mx-auto px-4 py-8 grid md:grid-cols-2 gap-6">
+                <div className="bg-white border border-amber-200 rounded-2xl p-6 space-y-3 shadow-sm">
+                  <h2 className="text-xl font-extrabold text-slate-900">Indian Equity &amp; Commodity Analysis Group</h2>
+                  <p className="text-xs sm:text-sm text-slate-600">
+                    {lang === "bn"
+                      ? "ইকুইটি ও কমোডিটি মার্কেটের শিক্ষামূলক আপডেটের জন্য ফ্রি WhatsApp গ্রুপে যুক্ত হতে নিচের বাটনে ক্লিক করুন বা গ্রুপ QR স্ক্যান করুন।"
+                      : "Join our educational WhatsApp group for Indian Equity & Commodity notes."}
+                  </p>
+                  <div className="p-4 rounded-xl bg-amber-50 border border-dashed border-orange-400 text-center space-y-2">
+                    <div className="text-xs font-bold text-orange-800">FREE ACCESS — WhatsApp Group QR</div>
+                    <div className="text-[11px] text-slate-600">Place your saved <code>group-qr.jpg</code> in the same GitHub folder to display the live QR image here.</div>
+                    <img src="group-qr.jpg" alt="Indian Equity and Commodity Analysis Group QR" className="mx-auto max-w-[180px] rounded-xl border border-amber-200" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  </div>
+                </div>
+
+                <div className="bg-white border border-amber-200 rounded-2xl p-6 space-y-3 shadow-sm">
+                  <h2 className="text-xl font-extrabold text-slate-900">{lang === "bn" ? "আমাদের সার্ভিসসমূহ" : "What SRI CAPITAL Offers"}</h2>
+                  <ul className="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc ml-4">
+                    <li>Demat &amp; Trading Onboarding (Aditya Birla Money — DRA199)</li>
+                    <li>Standard Financial Literacy &amp; Stock Market Courses</li>
+                    <li>MSME / SME Financial Modeling, DPR &amp; CMA Preparation</li>
+                    <li>GSTIN Registration, Trademark Filing &amp; Business Loan Assistance</li>
+                    <li>School, Corporate &amp; Community Financial Literacy Campaigns</li>
+                  </ul>
+                </div>
+              </section>
+            )}
+          </main>
+
+          {/* Bottom Partner & Demat Guide Section */}
+          <section className="max-w-7xl mx-auto w-full px-4 pb-8">
+            <div className="bg-white border-2 border-orange-200 rounded-3xl p-6 grid md:grid-cols-12 gap-6 items-center shadow-sm">
+              <div className="md:col-span-7 space-y-3">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-teal-700">Business Partner &amp; Demat Opening</div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  Snehasish Haldar (MBA Finance) — RM of SRI CAPITAL
+                </h2>
+                <p className="text-sm font-bold text-orange-700">
+                  Business Partner (DRA), Aditya Birla Money Limited · Referral Code: <span className="font-mono bg-amber-100 px-2 py-0.5 rounded">DRA199</span>
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <a href={DRA_URL} target="_blank" rel="noopener noreferrer" className="cta-blink px-5 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-extrabold">
+                    Open Free Demat Account (DRA199) ↗
+                  </a>
+                  <button onClick={copyDra} className="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm font-bold">
+                    {copied ? "✓ Copied DRA199" : "Copy DRA199"}
+                  </button>
+                  <a href={TEL_URL} className="px-4 py-2.5 rounded-xl bg-blue-700 text-white text-xs sm:text-sm font-bold">
+                    📞 Call 8653777955
+                  </a>
+                </div>
+              </div>
+
+              {/* Visual Referral Code Pointer Box */}
+              <div className="md:col-span-5 bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2.5">
+                <div className="text-xs font-extrabold text-slate-800">Aditya Birla Money Instant eKYC Guide</div>
+                <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-400">+91 | Enter Mobile Number</div>
+                <div className="relative flex items-center gap-2">
+                  <div className="flex-1 p-2.5 rounded-lg bg-orange-100 border-2 border-orange-500 text-xs font-extrabold text-orange-900">
+                    Referral / Employee / RM code: DRA199
+                  </div>
+                  <span className="arrow-bounce text-xl font-black text-orange-600" aria-hidden="true">←</span>
+                </div>
+                <div className="text-[11px] font-bold text-orange-800">
+                  {lang === "bn" ? "অ্যাকাউন্ট খোলার সময় অবশ্যই DRA199 বসান।" : "Always verify DRA199 is entered here before proceeding."}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <footer className="bg-amber-50 border-t border-amber-200 text-slate-600 text-xs px-4 py-4">
+            <div className="max-w-7xl mx-auto flex flex-wrap justify-between gap-2">
+              <span><strong>SRI CAPITAL (শ্রী ক্যাপিটাল)</strong> · DRA Code: DRA199 · WhatsApp/Call: 8653777955</span>
+              <span>Educational platform only; verify official disclosures before investing.</span>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
